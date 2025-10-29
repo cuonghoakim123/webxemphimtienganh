@@ -1,0 +1,28 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    // Videos - Admin only upload (public read)
+    match /videos/{allPaths=**} {
+      allow read: if true;
+      allow write: if false; // Admin only
+    }
+    
+    // Subtitles - Admin only upload (public read)
+    match /subtitles/{allPaths=**} {
+      allow read: if true;
+      allow write: if false; // Admin only
+    }
+    
+    // User uploads (avatars, etc.)
+    match /users/{userId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if isSignedIn() && request.auth.uid == userId;
+    }
+  }
+}
